@@ -15,6 +15,15 @@ const html = `<!DOCTYPE html>
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Planquadrat">
 <!--KOPF-->
 <style>${schrift}${css}</style>
+<script>
+// Als App auf dem Home-Bildschirm meldet iOS die Höhe ohne Statusleiste, obwohl die Seite dahinter beginnt. Dann bliebe unten ein Streifen frei.
+window.vollHoehe = function () {
+  var h = innerHeight, d = document.documentElement;
+  if (navigator.standalone === true) { var g = Math.max(screen.width, screen.height), k = Math.min(screen.width, screen.height), v = h > innerWidth ? g : k, o = parseFloat(getComputedStyle(d).getPropertyValue('--oben')); if (v > h && v - h < 130 && (isNaN(o) || o > 0)) h = v; d.style.setProperty('--H', h + 'px'); }
+  return h;
+};
+vollHoehe(); ['resize', 'orientationchange', 'pageshow', 'load'].forEach(function (e) { addEventListener(e, function () { vollHoehe(); setTimeout(vollHoehe, 350); }); }); document.addEventListener('visibilitychange', vollHoehe); document.addEventListener('focusout', function () { setTimeout(vollHoehe, 350); });
+</script>
 </head>
 <body>
 <div id="app"></div>

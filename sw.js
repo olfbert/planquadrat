@@ -1,0 +1,5 @@
+// PLANQUADRAT – Zwischenspeicher: Seite erst aus dem Netz (neue Versionen kommen sofort an), ohne Netz aus dem Speicher
+const CACHE = 'planquadrat-1', KERN = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
+self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => Promise.all(KERN.map((u) => c.add(u).catch(() => { })))).then(() => self.skipWaiting())); });
+self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((n) => n.startsWith('planquadrat-') && n !== CACHE).map((n) => caches.delete(n)))).then(() => self.clients.claim())); });
+self.addEventListener('fetch', (e) => { const r = e.request, u = new URL(r.url); if (r.method !== 'GET' || u.origin !== location.origin) return; const merke = (a, k) => { if (a.ok) { const b = a.clone(); caches.open(CACHE).then((c) => c.put(k, b)); } return a; }; if (r.mode === 'navigate') e.respondWith(fetch(r).then((a) => merke(a, './index.html')).catch(() => caches.match('./index.html'))); else e.respondWith(caches.match(r).then((h) => h || fetch(r).then((a) => merke(a, r)))); });
